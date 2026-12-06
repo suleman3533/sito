@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gira la ruota – Boss Parrucchiere</title>
+<meta name="description" content="Gira la ruota di Boss Parrucchiere e vinci un pacchetto promo. Prenota il premio su WhatsApp.">
+<meta name="theme-color" content="#111111">
+<style>
+:root{--bg:#111;--card:#1c1c1c;--text:#f3f3f3;--mut:#aaa;--acc:#e0b84a;--wa:#1faa59;--line:#333;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f4ef;--card:#fff;--text:#1b1b1b;--mut:#666;--acc:#b8860b;--line:#ddd}}
+:root[data-theme="light"]{--bg:#f6f4ef;--card:#fff;--text:#1b1b1b;--mut:#666;--acc:#b8860b;--line:#ddd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{margin:6px 0 4px;font-size:1.8rem;color:var(--acc);letter-spacing:1px}
+p.s{margin:0 0 16px;color:var(--mut)}
+.stage{position:relative;width:min(86vw,380px);aspect-ratio:1;margin:8px auto 18px}
+.ptr{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid #e53935;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+#wheel{width:100%;height:100%;border-radius:50%;border:6px solid var(--acc);box-shadow:0 6px 24px rgba(0,0,0,.45);transition:transform 5s cubic-bezier(.12,.67,.1,1)}
+#wheel canvas{width:100%;height:100%;border-radius:50%;display:block}
+.hub{position:absolute;top:50%;left:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:var(--acc);border:4px solid var(--bg);z-index:2;display:flex;align-items:center;justify-content:center;font-weight:800;color:#111;font-size:.8rem}
+button,a.btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;font-size:1.08rem;font-weight:700;cursor:pointer;text-decoration:none;color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:8px 0 18px}
+#nm{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:1.05rem;text-align:center}
+.ne{color:#ff6b6b;font-size:.9rem;min-height:1.3em;margin:6px 0}
+#go{background:var(--acc);color:#111}
+#spin{background:var(--acc);color:#111}
+#spin:disabled{opacity:.5;cursor:default}
+.res{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}
+.res h2{margin:0 0 6px;font-size:1.3rem}
+.res .pk{color:var(--acc);font-weight:800;font-size:1.5rem;margin:4px 0}
+.res .sv{color:var(--mut);margin:0 0 4px}
+.res .old{color:var(--mut);text-decoration:line-through}
+.wa{background:var(--wa);margin-top:12px}
+.alt{display:inline-block;margin-top:14px;color:var(--acc);font-weight:600}
+.res .pk,.res .sv{display:none}
+#tk{width:100%;border-radius:14px;display:block;margin:8px 0}
+a.btn.dl{background:#3a3a3a;margin-top:6px;font-size:1rem}
+.hint{font-size:.82rem;color:var(--mut);margin:8px 0 0}
+.tb{display:none;text-align:left;margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:.92rem}
+.tb ul{margin:6px 0 10px;padding-left:20px}
+.tb li{margin:3px 0}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-top:8px;cursor:pointer}
+.ck input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--acc)}
+a.btn.off{opacity:.45;pointer-events:none}
+.note{font-size:.82rem;color:var(--mut);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>GIRA LA RUOTA</h1>
+  <p class="s">Boss Parrucchiere · Vinci un pacchetto promo</p>
+
+  <div class="card" id="start">
+    <p class="s" style="margin-bottom:10px">Scrivi il tuo nome per iniziare</p>
+    <input type="text" id="nm" maxlength="24" placeholder="Il tuo nome" autocomplete="given-name">
+    <div class="ne" id="ne" role="alert"></div>
+    <button id="go" type="button">Inizia</button>
+  </div>
+
+  <div id="game" style="display:none">
+  <p class="s" id="hi"></p>
+  <div class="stage">
+    <div class="ptr"></div>
+    <div id="wheel"><canvas id="cv" width="760" height="760"></canvas></div>
+    <div class="hub">BOSS</div>
+  </div>
+
+  <button id="spin" type="button">Gira la ruota</button>
+  </div>
+
+  <div class="res" id="res" aria-live="polite">
+    <h2 id="rt"></h2>
+    <div class="pk" id="rp"></div>
+    <p class="sv" id="rs"></p>
+    <p class="sv"><span class="old" id="ro"></span></p>
+    <div id="tkw" style="display:none">
+      <img id="tk" alt="Buono premio Boss Parrucchiere">
+      <a class="btn dl" id="dl" download="buono-boss-parrucchiere.png" href="#">Salva l’immagine</a>
+      <p class="hint">Se il tasto non salva, tieni premuto sull’immagine e scegli “Salva”, oppure fai uno screenshot. Poi invia l’immagine su WhatsApp.</p>
+    </div>
+    <div class="tb" id="tb">
+      <b>Servizi inclusi nel premio</b>
+      <ul id="ri"></ul>
+      <b>Condizioni</b>
+      <ul>
+        <li>Il premio vale solo per i servizi elencati sopra. Servizi extra o diversi (es. asciugamano caldo, colore, cera) si pagano a parte.</li>
+        <li>Un solo premio a persona, non cumulabile con altre offerte.</li>
+        <li>Si usa su prenotazione. L’appuntamento è confermato solo quando il negozio risponde su WhatsApp.</li>
+        <li>Mostra il codice premio in negozio.</li>
+      </ul>
+      <label class="ck"><input type="checkbox" id="ok"> <span>Ho letto e accetto le condizioni</span></label>
+    </div>
+    <a class="btn wa off" id="rw" href="#" target="_blank" rel="noopener">Prenota il premio su WhatsApp</a>
+  </div>
+
+  <a class="alt" href="./">Preferisci scegliere giorno e ora? Prenota qui</a>
+  <p class="note">Premi in palio: pacchetti da 13 €, 20 € e 22 €. Un premio per dispositivo al giorno. Leggi le condizioni e invia il messaggio su WhatsApp per prenotare.</p>
+</div>
+
+<script>
+var NUM="393511773282";
+var P13={l:"13 €",c:"#e0b84a",p:13,o:15,n:"Taglio + Shampoo",i:["Taglio di capelli","Shampoo"]};
+var R0={l:"Riprova",c:"#2b2b2b",x:1};
+var SL=[
+ P13,R0,
+ {l:"20 €",c:"#c62828",p:20,o:26,n:"Taglio + Barba + Gold Mask",i:["Taglio di capelli","Barba","Gold Mask"]},
+ R0,P13,R0,
+ {l:"22 €",c:"#1565c0",p:22,o:28,n:"Taglio + Barba + Sopracciglia + Shampoo",i:["Taglio di capelli","Barba","Sopracciglia","Shampoo"]},
+ R0
+];
+var NAME="";
+var N=SL.length,A=360/N,cur=0,busy=false;
+var $=function(i){return document.getElementById(i)};
+
+(function draw(){
+  var cv=$("cv"),c=cv.getContext("2d"),R=cv.width/2,a=2*Math.PI/N;
+  c.translate(R,R);
+  SL.forEach(function(s,i){
+    var mid=i*a-Math.PI/2;
+    c.beginPath();c.moveTo(0,0);c.arc(0,0,R,mid-a/2,mid+a/2);c.closePath();
+    c.fillStyle=s.c;c.fill();c.lineWidth=4;c.strokeStyle="#111";c.stroke();
+    c.save();c.rotate(mid);c.textAlign="right";c.textBaseline="middle";
+    c.fillStyle=s.c==="#e0b84a"?"#111":"#fff";
+    c.font="800 "+(s.x?"40":"56")+"px system-ui,Arial,sans-serif";
+    c.fillText(s.l,R-34,0);c.restore();
+  });
+})();
+
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var TEST=location.hash==="#prova";
+function load(){if(TEST)return null;try{var v=JSON.parse(localStorage.getItem("ruota_boss")||"null");return v&&v.d===today()?v:null}catch(e){return null}}
+function save(k,code){if(TEST)return;try{localStorage.setItem("ruota_boss",JSON.stringify({d:today(),k:k,c:code,n:NAME}))}catch(e){}}
+
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function token(s,code,ds){
+  var cv=document.createElement("canvas");cv.width=960;cv.height=600;var c=cv.getContext("2d");
+  var g=c.createLinearGradient(0,0,960,600);g.addColorStop(0,"#262626");g.addColorStop(1,"#0a0a0a");
+  rr(c,0,0,960,600,36);c.fillStyle=g;c.fill();
+  c.strokeStyle="#e0b84a";c.lineWidth=8;rr(c,14,14,932,572,28);c.stroke();
+  c.lineWidth=2;rr(c,30,30,900,540,20);c.stroke();
+  c.beginPath();c.arc(130,140,64,0,6.2832);c.fillStyle="#e0b84a";c.fill();
+  c.lineWidth=3;c.strokeStyle="#111";c.beginPath();c.arc(130,140,54,0,6.2832);c.stroke();
+  c.fillStyle="#111";c.font="800 30px system-ui,Arial,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("BOSS",130,141);
+  c.textAlign="left";c.fillStyle="#e0b84a";c.font="800 46px system-ui,Arial,sans-serif";c.fillText("BOSS PARRUCCHIERE",230,118);
+  c.fillStyle="#cfcfcf";c.font="600 26px system-ui,Arial,sans-serif";c.fillText("BUONO PREMIO · GIRA LA RUOTA",230,166);
+  var nm="Per: "+NAME,fs=36;c.fillStyle="#fff";
+  do{c.font="700 "+fs+"px system-ui,Arial,sans-serif";fs-=2}while(c.measureText(nm).width>690&&fs>18);
+  c.fillText(nm,230,212);
+  c.fillStyle="#e0b84a";c.font="800 140px system-ui,Arial,sans-serif";c.fillText(s.p+" €",60,330);
+  c.fillStyle="#9a9a9a";c.font="600 30px system-ui,Arial,sans-serif";var t="invece di "+s.o+" €";c.fillText(t,64,392);
+  var tw=c.measureText(t).width;c.strokeStyle="#9a9a9a";c.lineWidth=2;c.beginPath();c.moveTo(64+c.measureText("invece di ").width,388);c.lineTo(64+tw,388);c.stroke();
+  c.fillStyle="#e0b84a";c.font="700 24px system-ui,Arial,sans-serif";c.fillText("SERVIZI INCLUSI",520,250);
+  c.fillStyle="#fff";c.font="600 30px system-ui,Arial,sans-serif";
+  s.i.forEach(function(x,j){c.fillText("• "+x,520,296+j*42)});
+  c.setLineDash([12,10]);c.strokeStyle="#6b5a1f";c.lineWidth=3;c.beginPath();c.moveTo(60,428);c.lineTo(900,428);c.stroke();c.setLineDash([]);
+  c.fillStyle="#9a9a9a";c.font="600 22px system-ui,Arial,sans-serif";c.fillText("CODICE",60,460);
+  c.fillStyle="#fff";c.font="800 58px ui-monospace,Menlo,Consolas,monospace";c.fillText(code,60,508);
+  c.textAlign="right";c.fillStyle="#cfcfcf";c.font="600 28px system-ui,Arial,sans-serif";c.fillText("Data: "+ds,900,508);
+  c.textAlign="center";c.fillStyle="#7d7d7d";c.font="500 20px system-ui,Arial,sans-serif";c.fillText("Via Pretorio 18 · Castiglione delle Stiviere · +39 351 1773282",480,545);
+  return cv.toDataURL("image/png");
+}
+function show(k,code){
+  var s=SL[k];
+  $("rt").textContent="Hai vinto!";
+  $("rp").textContent=s.p+" €";
+  $("rs").textContent=s.n;
+  $("ro").textContent="invece di "+s.o+" €";
+  var d=new Date(),ds=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
+  var m="Ciao Boss Parrucchiere! Ho vinto alla ruota: "+s.n+" a "+s.p+" € (invece di "+s.o+" €).\nNome: "+NAME+"\nCodice premio: "+code+"\nData: "+ds+"\nServizi inclusi: "+s.i.join(", ")+"\nHo letto e accetto le condizioni. Allego l’immagine del buono.\nVorrei prenotare.";
+  var tk=token(s,code,ds);$("tk").src=tk;$("dl").href=tk;$("tkw").style.display="block";
+  $("rw").href="https://wa.me/"+NUM+"?text="+encodeURIComponent(m);
+  $("ri").innerHTML=s.i.map(function(x){return "<li>"+x+"</li>"}).join("");
+  $("tb").style.display="block";$("ok").checked=false;$("rw").classList.add("off");
+  $("res").style.display="block";
+  $("spin").disabled=true;$("spin").textContent="Hai già giocato oggi";
+}
+
+function spin(){
+  if(busy)return;
+  busy=true;$("spin").disabled=true;$("res").style.display="none";
+  var k=Math.floor(Math.random()*N);
+  var jit=(Math.random()-.5)*A*.7;
+  var base=((-k*A+jit)%360+360)%360;
+  var curMod=((cur%360)+360)%360;
+  var delta=((base-curMod)%360+360)%360;
+  cur+=360*6+delta;
+  void $("wheel").offsetWidth;
+  $("wheel").style.transform="rotate("+cur+"deg)";
+  setTimeout(function(){
+    busy=false;
+    var s=SL[k];
+    if(s.x){
+      $("rt").textContent="Peccato! Gira ancora la ruota.";$("tkw").style.display="none";
+      $("rp").textContent="";$("rs").textContent="Gira ancora la ruota.";$("ro").textContent="";
+      $("rw").style.display="none";$("tb").style.display="none";
+      $("res").style.display="block";
+      $("spin").disabled=false;$("spin").textContent="Gira ancora";
+    }else{
+      var code="BOSS-"+Math.random().toString(36).slice(2,6).toUpperCase();
+      save(k,code);$("rw").style.display="block";show(k,code);
+    }
+  },5300);
+}
+$("spin").addEventListener("click",spin);
+$("ok").addEventListener("change",function(){$("rw").classList.toggle("off",!this.checked)});
+
+function begin(){
+  var v=$("nm").value.trim().replace(/\s+/g," ").slice(0,24);
+  if(v.length<2){$("ne").textContent="Inserisci il tuo nome.";return}
+  NAME=v;$("ne").textContent="";
+  $("start").style.display="none";$("game").style.display="block";
+  $("hi").textContent="Ciao "+NAME+"! Gira la ruota.";
+}
+$("go").addEventListener("click",begin);
+$("nm").addEventListener("keydown",function(e){if(e.key==="Enter")begin()});
+var prev=load();
+if(prev){NAME=prev.n||"";$("start").style.display="none";$("game").style.display="block";$("hi").textContent=NAME?"Ciao "+NAME+"!":"";show(prev.k,prev.c)}
+</script>
+</body>
+</html>
